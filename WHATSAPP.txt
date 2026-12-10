@@ -1,0 +1,22 @@
+=== WhatsApp message (client ko bhejna) ===
+
+Namaste! 👋
+QR-Menu + Ordering system ka live demo ready hai — koi download nahi, link se phone me khul jayega:
+
+🔗 Demo (4 designs, ek engine): https://ronitnaidu.github.io/qro-client-demo/showcase.html
+📱 Customer menu: https://ronitnaidu.github.io/qro-client-demo/index.html
+🧾 Admin panel: https://ronitnaidu.github.io/qro-client-demo/admin.html
+
+Kya milega:
+• QR scan → menu → order → UPI payment (aapki UPI ID se, zero gateway)
+• 4 alag designs ek hi system me — aapke restaurant ke hisaab se turant customize
+• Admin panel se live orders, menu on/off, table QR cards, reports
+• QR table se lock — ghar se scan karke misuse nahi hoga
+
+Demo explore karke bataiye, aapke restaurant ke menu/naam/design ke saath 1 din me ready version bana denge. 🙏
+
+=== End ===
+
+NOTE: link live hone ke baad hi bhejna (https://ronitnaidu.github.io/qro-client-demo/ khol ke confirm karo).
+Android: link kholo → Chrome me "Add to Home screen" = app jaisa lagta hai.
+iOS (Safari): Share → "Add to Home Screen".
