@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>QROrder · One engine, four identities</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#0c0f16;color:#EAF0FA;font-family:"Fredoka",system-ui,sans-serif;
+  min-height:100vh;padding:44px 24px 80px;
+}
+.hero{max-width:1200px;margin:0 auto 40px;text-align:center}
+.hero .tag{
+  display:inline-flex;align-items:center;gap:8px;background:rgba(255,106,61,.14);
+  border:1px solid rgba(255,106,61,.4);color:#ff8f6b;padding:7px 16px;border-radius:999px;
+  font-size:13px;font-weight:600;letter-spacing:.4px;margin-bottom:16px;
+}
+.hero .tag .d{width:8px;height:8px;border-radius:50%;background:#ff6a3d}
+.hero h1{font-size:clamp(30px,4.6vw,52px);font-weight:700;letter-spacing:-1px;line-height:1.05}
+.hero h1 .g{
+  background:linear-gradient(90deg,#ff6a3d,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{color:#8a97ad;font-size:16px;font-weight:500;margin-top:14px;max-width:560px;margin-left:auto;margin-right:auto;line-height:1.6}
+.grid{
+  max-width:1200px;margin:0 auto;display:grid;
+  grid-template-columns:repeat(4,1fr);gap:22px;
+}
+@media(max-width:1080px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.grid{grid-template-columns:1fr;max-width:420px}}
+.phone{
+  position:relative;border-radius:34px;background:#000;padding:8px;
+  box-shadow:0 30px 70px -24px rgba(0,0,0,.7);aspect-ratio:480/820;overflow:hidden;
+}
+.phone::before{
+  content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  width:38%;height:20px;background:#000;border-radius:0 0 14px 14px;z-index:3;
+}
+.phone iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:28px}
+.cap{padding:14px 4px 0}
+.cap .n{font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px}
+.cap .d{color:#8a97ad;font-size:12.5px;font-weight:500;margin-top:4px}
+.cap .sw{display:flex;gap:6px;margin-top:9px}
+.cap .sw i{width:16px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.foot{max-width:1200px;margin:44px auto 0;text-align:center;color:#5a6579;font-size:13px;font-weight:500}
+.foot b{color:#8a97ad}
+.foot .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.foot .row a{
+  color:#22d3ee;text-decoration:none;font-weight:600;padding:9px 16px;border:1px solid #243047;border-radius:999px;
+}
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="tag"><span class="d"></span>One codebase · swap the config</div>
+  <h1>Four restaurants.<br><span class="g">Same engine.</span></h1>
+  <p>Same app, same ordering + UPI flow, same live admin. Only the design, menu and UPI change — that's your white-label product, delivered per client in minutes.</p>
+</div>
+
+<div class="grid">
+  <div>
+    <div class="phone"><iframe src="index.html?resto=spice-garden" title="Spice Garden"></iframe></div>
+    <div class="cap">
+      <div class="n">🌶️ Spice Garden</div>
+      <div class="d">Family &amp; fun · cartoon food, warm colors, confetti</div>
+      <div class="sw"><i style="background:#FFF6EC"></i><i style="background:#FF4D2E"></i><i style="background:#FFB020"></i></div>
+    </div>
+  </div>
+  <div>
+    <div class="phone"><iframe src="index.html?resto=noir-cafe" title="Noir Café"></iframe></div>
+    <div class="cap">
+      <div class="n">☕ Noir Café</div>
+      <div class="d">Premium · minimal, serif type, muted palette</div>
+      <div class="sw"><i style="background:#F4F0E8"></i><i style="background:#191712"></i><i style="background:#9A7B2F"></i></div>
+    </div>
+  </div>
+  <div>
+    <div class="phone"><iframe src="index.html?resto=neon-burger" title="Neon Burger Co."></iframe></div>
+    <div class="cap">
+      <div class="n">🍔 Neon Burger Co.</div>
+      <div class="d">Street / after-dark · dark, neon glow, arcade</div>
+      <div class="sw"><i style="background:#0E0E1A"></i><i style="background:#FF2D78"></i><i style="background:#00E5FF"></i></div>
+    </div>
+  </div>
+  <div>
+    <div class="phone"><iframe src="index.html?resto=frost-bowl" title="Frost Bowl"></iframe></div>
+    <div class="cap">
+      <div class="n">🍧 Frost Bowl</div>
+      <div class="d">Dessert &amp; frozen · soft pastel, rounded, calm</div>
+      <div class="sw"><i style="background:#EAF6FB"></i><i style="background:#2AB7A9"></i><i style="background:#7FB8D8"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="foot">
+  <b>Run it:</b> open this file, or serve the folder (python -m http.server) and browse. Every phone above is the same app, driven by <b>?resto=…</b>.
+  <div class="row">
+    <a href="index.html?resto=spice-garden">Open customer app</a>
+    <a href="admin.html">Open admin panel</a>
+    <a href="admin.html?resto=noir-cafe">Admin · Noir</a>
+  </div>
+</div>
+</body>
+</html>

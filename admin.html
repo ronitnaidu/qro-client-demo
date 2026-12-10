@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="theme-color" content="#0f1522"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="QROrder Admin"/>
+<link rel="apple-touch-icon" href="icons/icon-180.png"/>
+<title>QROrder · Admin</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+<script src="./qrcode.min.js"></script>
+<script src="./shared.js"></script>
+<style>
+:root{
+  --panel:#0f1522;--panel2:#151d2e;--line:#243047;--card:#1a2438;--card2:#141c2c;
+  --ink:#EAF0FA;--muted:#8a97ad;--dim:#5a6579;
+  --acc:#FF6A3D;--acc2:#22D3EE;
+  --ok:#22c55e;--warn:#f59e0b;--info:#3b82f6;--err:#ef4444;
+  --shadow:0 14px 34px -14px rgba(0,0,0,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Inter",system-ui,sans-serif;background:var(--panel);color:var(--ink);
+  min-height:100vh;-webkit-font-smoothing:antialiased;
+}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+a{color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ===== layout ===== */
+.wrap{display:grid;grid-template-columns:264px 1fr;min-height:100vh}
+
+/* ---- sidebar ---- */
+.side{
+  background:var(--panel2);border-right:1px solid var(--line);
+  padding:18px 16px;display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh;
+}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.3px}
+.logo .mk{width:34px;height:34px;border-radius:10px;background:var(--acc);display:grid;place-items:center;font-size:17px;box-shadow:0 6px 16px -6px var(--acc)}
+.logo small{display:block;font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.3px}
+.resto-sel{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 12px;
+}
+.resto-sel label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:7px}
+.resto-sel select{
+  width:100%;background:var(--card2);color:var(--ink);border:1px solid var(--line);
+  border-radius:9px;padding:9px 10px;font:600 14px "Inter";outline:none;
+}
+.nav{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.nav button{
+  display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:11px;
+  font-size:14px;font-weight:600;color:var(--muted);text-align:left;transition:.15s;
+}
+.nav button .ic{width:22px;height:22px;font-size:16px}
+.nav button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.nav button.on .badge{margin-left:auto;background:var(--acc);color:#fff;font-size:11px;font-weight:700;min-width:22px;height:22px;border-radius:999px;display:grid;place-items:center;padding:0 6px}
+.side-foot{margin-top:auto;font-size:11px;color:var(--dim);line-height:1.6}
+.side-foot a{color:var(--acc2)}
+
+/* ---- main ---- */
+.main{padding:22px 26px calc(60px + env(safe-area-inset-bottom,0px));max-width:1180px;width:100%}
+.mhead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.mhead h1{font-size:23px;font-weight:800;letter-spacing:-.4px}
+.mhead .crumb{color:var(--muted);font-size:13px;margin-top:3px}
+.mhead .spacer{flex:1}
+.livedot{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.livedot .d{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(34,197,94,.5);animation:live 1.6s infinite}
+@keyframes live{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.icon-btn{width:40px;height:40px;border-radius:11px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:17px}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px 16px;box-shadow:var(--shadow)}
+.kpi .k{font-size:12px;color:var(--muted);font-weight:600}
+.kpi .v{font-size:26px;font-weight:800;margin-top:5px;letter-spacing:-.5px}
+.kpi .s{font-size:11.5px;color:var(--dim);margin-top:2px}
+
+/* section card */
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px}
+.sec.hide{display:none}
+.sec-h{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line)}
+.sec-h h2{font-size:15px;font-weight:700}
+.sec-h .sub{color:var(--muted);font-size:12px;font-weight:500}
+.sec-h .spacer{flex:1}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{padding:6px 13px;border-radius:999px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.seg button.on{background:var(--acc);color:#fff}
+.sec-b{padding:16px 18px}
+
+/* orders */
+.ofilter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{padding:7px 13px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--muted)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.olist{display:flex;flex-direction:column;gap:12px}
+.empty{ text-align:center;color:var(--dim);padding:34px 10px;font-size:13.5px;line-height:1.7}
+.empty b{color:var(--muted)}
+.ocard{
+  background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:15px 16px;position:relative;
+}
+.ocard.new{animation:flash 2.4s ease}
+@keyframes flash{0%,15%{border-color:var(--acc);box-shadow:0 0 0 3px rgba(255,106,61,.22)}100%{border-color:var(--line);box-shadow:none}}
+.ocard.cancelled{opacity:.55}
+.oc-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.oc-id{font-weight:800;font-size:15px;letter-spacing:-.2px}
+.oc-table{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700}
+.oc-time{color:var(--dim);font-size:12px;margin-left:auto}
+.pay{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.pay.upi{background:rgba(34,211,238,.14);color:var(--acc2)}
+.pay.cash{background:rgba(245,158,11,.16);color:var(--warn)}
+.oc-body{display:flex;gap:16px;margin-top:12px;flex-wrap:wrap}
+.oc-lines{flex:1;min-width:210px;display:flex;flex-direction:column;gap:5px}
+.oc-line{display:flex;justify-content:space-between;font-size:13px;color:var(--ink)}
+.oc-line .q{color:var(--muted);width:18px}
+.oc-tot{border-left:1px dashed var(--line);padding-left:16px;display:flex;flex-direction:column;justify-content:center;min-width:96px}
+.oc-tot .lbl{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px}
+.oc-tot .amt{font-size:22px;font-weight:800}
+.oc-actions{display:flex;gap:9px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.stbtn{
+  padding:10px 16px;border-radius:11px;font-weight:700;font-size:13.5px;transition:.15s;
+  box-shadow:0 8px 18px -10px rgba(0,0,0,.6);
+}
+.stbtn:active{transform:scale(.96)}
+.stbtn[data-next="cooking"]{background:var(--warn);color:#3a2a00}
+.stbtn[data-next="ready"]{background:var(--ok);color:#043517}
+.stbtn[data-next="served"]{background:var(--info);color:#fff}
+.stbtn.served{background:var(--panel);border:1px solid var(--line);color:var(--muted)}
+.stbtn.cancel{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:600;padding:9px 14px}
+.stbtn.cancel:hover{border-color:var(--err);color:var(--err)}
+.oc-status{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--dim)}
+.status-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:3px 9px;border-radius:999px}
+.status-pill.received{background:rgba(59,130,246,.16);color:var(--info)}
+.status-pill.cooking{background:rgba(245,158,11,.16);color:var(--warn)}
+.status-pill.ready{background:rgba(34,197,94,.16);color:var(--ok)}
+.status-pill.served{background:rgba(107,114,128,.2);color:var(--muted)}
+.status-pill.cancelled{background:rgba(239,68,68,.16);color:var(--err)}
+
+/* toggles / menu */
+.switch-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.switch-row:last-child{border-bottom:0}
+.switch-row .t{flex:1}
+.switch-row .t b{font-size:14px}
+.switch-row .t small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.tg{width:52px;height:30px;border-radius:999px;background:var(--card2);border:1px solid var(--line);position:relative;transition:.2s;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:.2s}
+.tg.on{background:rgba(34,197,94,.2);border-color:var(--ok)}
+.tg.on::after{left:27px;background:var(--ok)}
+.dish-oos{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.dish-oos:last-child{border-bottom:0}
+.dish-oos .e{width:36px;height:36px;border-radius:10px;background:var(--card2);display:grid;place-items:center;font-size:19px;flex:none}
+.dish-oos .n{flex:1;font-size:13.5px;font-weight:600}
+.dish-oos .n small{display:block;color:var(--dim);font-weight:500;font-size:11.5px}
+.dish-oos .mini{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+.dish-oos.oos .mini{background:rgba(239,68,68,.15);border-color:var(--err);color:var(--err)}
+
+/* tables */
+.tbl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.qc2{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.qc2 canvas{width:118px;height:118px;margin:6px auto 8px;background:#fff;border-radius:8px;display:block}
+.qc2 .tt{font-weight:800;font-size:15px}
+.qc2 .vv{font-size:10.5px;color:var(--dim)}
+
+/* settings */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field input{
+  width:100%;background:var(--card2);border:1px solid var(--line);border-radius:10px;
+  color:var(--ink);padding:11px 13px;font:500 14px "Inter";outline:none;
+}
+.field input:focus{border-color:var(--acc)}
+.savebtn{background:var(--acc);color:#fff;padding:12px 20px;border-radius:11px;font-weight:700}
+.saved{color:var(--ok);font-size:13px;font-weight:600;margin-left:12px;opacity:0;transition:.3s}
+.saved.on{opacity:1}
+
+/* reports */
+.rgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.rbox{background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:15px 16px}
+.rbox .k{font-size:12px;color:var(--muted);font-weight:600}
+.rbox .v{font-size:24px;font-weight:800;margin-top:5px}
+.rbox .s{font-size:11.5px;color:var(--dim);margin-top:3px}
+.bar{height:8px;border-radius:5px;background:var(--panel);overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;border-radius:5px}
+
+/* toast */
+#toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--card);border:1px solid var(--line);color:var(--ink);
+  padding:11px 18px;border-radius:999px;font-size:13px;font-weight:600;z-index:90;
+  opacity:0;transition:.3s;box-shadow:var(--shadow);
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* responsive */
+@media(max-width:900px){
+  .wrap{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px}
+  .side .logo small{display:none}
+  .resto-sel{flex:1;min-width:160px}
+  .nav{flex-direction:row;overflow-x:auto;margin-top:0;flex:1 1 100%}
+  .nav button{padding:9px 12px;white-space:nowrap}
+  .nav button .badge{display:none}
+  .side-foot{display:none}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:520px){
+  .main{padding:16px 14px calc(50px + env(safe-area-inset-bottom,0px))}
+  .rgrid{grid-template-columns:1fr}
+}
+/* ===== print: only the table+design cards (Print button adds .print-tables) ===== */
+@media print{
+  .side,.mhead,.kpis,.sec-h,.empty,.copylink,.livedot,#toast{display:none!important}
+  body{background:#fff;color:#000}
+  .wrap{display:block}
+  .main{padding:0;max-width:none}
+  .sec{display:none;border:0;box-shadow:none;margin:0 0 10px}
+  body.print-tables .sec[data-sec="tables"]{display:block}
+  .tbl-grid{grid-template-columns:1fr 1fr!important}
+  .qc2{border:1.5px solid #000;border-radius:10px;break-inside:avoid}
+  .qc2 canvas{background:#fff}
+}
+</head>
+<body>
+<div class="wrap">
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="side">
+    <div class="logo"><span class="mk">🧾</span><div>QROrder<small>Admin console</small></div></div>
+    <div class="resto-sel">
+      <label>Managing restaurant</label>
+      <select id="restoSel"></select>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-view="orders" class="on"><span class="ic">📥</span>Orders<span class="badge" id="ordCount">0</span></button>
+      <button data-view="menu"><span class="ic">📖</span>Menu</button>
+      <button data-view="tables"><span class="ic">🏷️</span>Tables &amp; QR</button>
+      <button data-view="reports"><span class="ic">📊</span>Reports</button>
+      <button data-view="settings"><span class="ic">⚙️</span>Settings</button>
+    </nav>
+    <div class="side-foot">
+      Orders sync live with the customer screen.<br/>
+      Open the customer menu in <a href="index.html?resto=spice-garden">another tab</a> and place a test order — it appears here instantly.
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main">
+    <div class="mhead">
+      <div>
+        <h1 id="mTitle">Orders</h1>
+        <div class="crumb" id="mCrumb">Spice Garden · live feed</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="livedot"><span class="d"></span>Live</div>
+      <button class="icon-btn" id="alertBtn" title="new-order sound">🔔</button>
+      <button class="icon-btn" id="clearDone" title="clear served/cancelled">🧹</button>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpis" id="kpis"></div>
+
+    <!-- ===== ORDERS ===== -->
+    <section class="sec" data-sec="orders">
+      <div class="sec-h">
+        <h2>Received orders</h2><span class="sub" id="ordSub"></span>
+        <div class="spacer"></div>
+        <div class="seg" id="ordFilter">
+          <button data-f="all" class="on">All</button>
+          <button data-f="active">Active</button>
+          <button data-f="done">Served</button>
+        </div>
+      </div>
+      <div class="sec-b"><div class="olist" id="olist"></div></div>
+    </section>
+
+    <!-- ===== MENU ===== -->
+    <section class="sec hide" data-sec="menu">
+      <div class="sec-h"><h2>Menu control</h2><span class="sub">Live availability · out of stock</span></div>
+      <div class="sec-b">
+        <div class="switch-row">
+          <div class="t"><b>Menu live</b><small>Turn off to close the customer menu instantly (they see “Menu closed”).</small></div>
+          <button class="tg on" id="liveTg"></button>
+        </div>
+        <div style="height:14px"></div>
+        <div class="sub" style="margin-bottom:10px">Out of stock — tap to toggle</div>
+        <div id="oosList"></div>
+      </div>
+    </section>
+
+    <!-- ===== TABLES ===== -->
+    <section class="sec hide" data-sec="tables">
+      <div class="sec-h">
+        <h2>Design &amp; table QR cards</h2><span class="sub">4 designs from one link · print &amp; put on tables</span>
+        <div class="spacer"></div>
+      </div>
+      <div class="sec-b">
+        <!-- DESIGN CARDS: 4 identities from one link -->
+        <div class="sub" style="margin-bottom:10px">Design cards — one QR per identity, same engine</div>
+        <div class="tbl-grid" id="designGrid"></div>
+        <div style="height:20px"></div>
+        <!-- TABLE CARDS -->
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+          <label class="sub">Number of tables</label>
+          <input id="tblNum" type="number" min="1" max="40" value="8" style="width:74px;background:var(--card2);border:1px solid var(--line);border-radius:9px;color:var(--ink);padding:9px 10px;font:600 14px Inter;outline:none">
+          <button class="stbtn" style="background:var(--acc);color:#fff" id="genTables">Generate table cards</button>
+          <button class="stbtn" style="background:var(--panel);border:1px solid var(--line);color:var(--ink)" id="printTables">🖨️ Print all</button>
+        </div>
+        <div class="tbl-grid" id="tblGrid"><div class="empty">Set the number of tables and tap “Generate table cards”.<br/>Each QR encodes the table + a ~1&nbsp;hour token, so a scanned order is locked to that table.</div></div>
+      </div>
+    </section>
+
+    <!-- ===== REPORTS ===== -->
+    <section class="sec hide" data-sec="reports">
+      <div class="sec-h"><h2>Today at a glance</h2><span class="sub">from live orders</span></div>
+      <div class="sec-b">
+        <div class="rgrid" id="rgrid"></div>
+      </div>
+    </section>
+
+    <!-- ===== SETTINGS ===== -->
+    <section class="sec hide" data-sec="settings">
+      <div class="sec-h"><h2>Restaurant settings</h2><span class="sub">payment &amp; defaults</span></div>
+      <div class="sec-b">
+        <div class="field"><label>UPI ID (customer pays here)</label><input id="setUpi" spellcheck="false"></div>
+        <div class="field"><label>UPI display name</label><input id="setUpiName"></div>
+        <button class="savebtn" id="saveSet">Save settings</button><span class="saved" id="saved">Saved ✓</span>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const RESTOS = window.RESTOS;
+const LIST = Object.keys(RESTOS);
+const Q = new URLSearchParams(location.search);
+let RESTO = RESTOS[Q.get("resto")] ? Q.get("resto") : LIST[0];
+let view = "orders";
+let orderFilter = "all";
+let alertOn = false;
+const seen = new Set();
+
+/* status model */
+const FLOW = [
+  { k:"received", label:"Received", next:"cooking", nextLabel:"▶ Start cooking" },
+  { k:"cooking",  label:"Cooking",  next:"ready",   nextLabel:"✓ Mark ready" },
+  { k:"ready",    label:"Ready",    next:"served",  nextLabel:"✓ Mark served" },
+  { k:"served",   label:"Served",   next:null,      nextLabel:"Completed" },
+];
+const STATUS_OF = {}; FLOW.forEach(f=>STATUS_OF[f.k]=f);
+
+const $ = s=>document.querySelector(s);
+const inr = n=>"₹"+n;
+const R = ()=>RESTOS[RESTO];
+function tstr(ts){
+  if(!ts) return "";
+  const d = new Date(ts);
+  return d.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+}
+function toast(m){
+  const t = $("#toast"); t.textContent = m; t.classList.add("on");
+  clearTimeout(t._t); t._t = setTimeout(()=>t.classList.remove("on"), 2000);
+}
+
+/* ---- sound ---- */
+let AC=null;
+function beep(){
+  if(!alertOn) return;
+  AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+  const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=980;
+  o.connect(g);g.connect(AC.destination);const t0=AC.currentTime;
+  g.gain.setValueAtTime(.14,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+.4);o.start(t0);o.stop(t0+.42);
+}
+
+/* ================= ORDERS ================= */
+function renderOrders(){
+  const all = window.store.orders(RESTO).slice();
+  const open = all.filter(o=>!["served","cancelled"].includes(o.status));
+  $("#ordCount").textContent = open.length;
+
+  let list = all;
+  if(orderFilter==="active") list = all.filter(o=>!["served","cancelled"].includes(o.status));
+  if(orderFilter==="done")   list = all.filter(o=>["served","cancelled"].includes(o.status));
+
+  const box = $("#olist");
+  if(!list.length){
+    box.innerHTML = `<div class="empty">
+      ${all.length? "No "+ (orderFilter==="done"?"served or cancelled":"active") +" orders." :
+        "No orders yet for <b>"+R().name+"</b>.<br>Open the customer menu in another tab and place a test order — it lands here live."}
+    </div>`;
+    $("#ordSub").textContent = all.length+"";
+    return;
+  }
+  $("#ordSub").textContent = list.length+" order"+(list.length>1?"s":"");
+  box.innerHTML = list.map(o=>{
+    const st = STATUS_OF[o.status] || STATUS_OF.received;
+    const lines = o.lines.map(l=>`<div class="oc-line"><span><span class="q">${l.qty}×</span> ${l.name}</span><span>${inr(l.price*l.qty)}</span></div>`).join("");
+    let action;
+    if(o.status==="cancelled") action = `<span class="oc-status" style="color:var(--err)">Cancelled</span>`;
+    else if(o.status==="served") action = `<button class="stbtn served">Completed ✓</button>`;
+    else action = `<button class="stbtn" data-id="${o.id}" data-next="${st.next}">${st.nextLabel}</button>
+                   <button class="stbtn cancel" data-id="${o.id}" data-act="cancel">Cancel</button>`;
+    return `<div class="ocard${o.status==="cancelled"?" cancelled":""}${seen.has(o.id)?"":" new"}" data-id="${o.id}">
+      <div class="oc-top">
+        <span class="oc-id">#${o.id}</span>
+        <span class="oc-table">Table ${o.table}</span>
+        <span class="pay ${o.pm}">${o.pm==="upi"?"UPI":"Cash"}</span>
+        <span class="status-pill ${o.status}">${st.label}</span>
+        <span class="oc-time">${tstr(o.createdAt)}</span>
+      </div>
+      <div class="oc-body">
+        <div class="oc-lines">${lines}</div>
+        <div class="oc-tot"><span class="lbl">Total</span><span class="amt">${inr(o.total)}</span></div>
+      </div>
+      <div class="oc-actions">${action}</div>
+    </div>`;
+  }).join("");
+  box.querySelectorAll("[data-next]").forEach(b=>b.onclick=()=>advance(b.dataset.id,b.dataset.next));
+  box.querySelectorAll("[data-act='cancel']").forEach(b=>b.onclick=()=>{
+    window.store.setOrderStatus(RESTO,b.dataset.id,"cancelled");
+    toast("Order cancelled");
+  });
+  box.querySelectorAll(".ocard").forEach(c=>seen.add(c.dataset.id));
+}
+function advance(id,next){
+  window.store.setOrderStatus(RESTO,id,next);
+  const lbl = STATUS_OF[next].label;
+  toast("Order #"+id.split("-").pop()+" → "+lbl);
+}
+function clearDone(){
+  const all = window.store.orders(RESTO).filter(o=>o.status!=="served" && o.status!=="cancelled");
+  // keep only open in storage
+  try{
+    const key = window.qroK ? "qro.orders." : "qro.orders.";
+    localStorage.setItem(key+RESTO, JSON.stringify(all));
+    window.store.emit(RESTO,"orders");
+  }catch(e){}
+  toast("Cleared served & cancelled");
+}
+
+/* ================= KPIs ================= */
+function renderKpis(){
+  const all = window.store.orders(RESTO);
+  const open = all.filter(o=>["received","cooking","ready"].includes(o.status));
+  const served = all.filter(o=>o.status==="served");
+  const rev = served.reduce((s,o)=>s+o.total,0);
+  const avg = served.length? Math.round(rev/served.length):0;
+  $("#kpis").innerHTML = `
+    <div class="kpi"><div class="k">Open now</div><div class="v">${open.length}</div><div class="s">received · cooking · ready</div></div>
+    <div class="kpi"><div class="k">Served today</div><div class="v">${served.length}</div><div class="s">completed orders</div></div>
+    <div class="kpi"><div class="k">Revenue (served)</div><div class="v">${inr(rev)}</div><div class="s">gross, cash+UPI</div></div>
+    <div class="kpi"><div class="k">Avg order</div><div class="v">${served.length?inr(avg):"—"}</div><div class="s">per served order</div></div>`;
+}
+
+/* ================= MENU ================= */
+function renderMenu(){
+  const m = window.store.menu(RESTO);
+  const tg = $("#liveTg");
+  tg.classList.toggle("on", m.live!==false);
+  tg.onclick = ()=>{
+    const nv = m.live===false;
+    window.store.setMenuLive(RESTO, nv);
+    toast(nv? "Menu set LIVE" : "Menu closed to customers");
+    renderMenu();
+  };
+  const oos = m.oos||{};
+  $("#oosList").innerHTML = R().dishes.map(d=>{
+    const out = !!oos[d.id];
+    return `<div class="dish-oos${out?" oos":""}" data-d="${d.id}">
+      <div class="e">${d.emoji}</div>
+      <div class="n">${d.name}<small>${d.desc}</small></div>
+      <button class="mini" data-d="${d.id}">${out?"Out of stock":"In stock"}</button>
+    </div>`;
+  }).join("");
+  $("#oosList").querySelectorAll(".mini").forEach(b=>b.onclick=()=>{
+    const did=b.dataset.d;
+    window.store.setDishOOS(RESTO,did, !oos[did]);
+    toast((oos[did]?"Back in stock · ":"Out of stock · ")+R().dishes.find(x=>x.id===did).name);
+    renderMenu();
+  });
+}
+
+/* ================= TABLES + DESIGN CARDS ================= */
+function renderTables(){
+  const s = window.store.settings(RESTO);
+  const n = s.tables || 8;
+  $("#tblNum").value = n;
+  genDesignCards();
+  genTableCards(n);
+}
+/* QR cards must open the CUSTOMER app, not the admin page */
+function customerBase(){ return location.origin + location.pathname.replace(/[^/]+$/, "") + "index.html"; }
+/* 4 design cards = the white-label pitch, printable + shareable */
+function genDesignCards(){
+  const grid = $("#designGrid"); grid.innerHTML = "";
+  const base = customerBase();
+  Object.keys(RESTOS).forEach(rid=>{
+    const r = RESTOS[rid];
+    const url = `${base}?resto=${rid}`;
+    const card = document.createElement("div");
+    card.className = "qc2 design-card";
+    card.innerHTML = `<div style="font-weight:800;font-size:13px">${r.logo} ${r.name}</div>
+      <canvas width="236" height="236"></canvas>
+      <div class="tt">${r.name}</div>
+      <div class="vv">${r.tag}</div>
+      <button class="mini copylink" data-url="${url}" style="margin-top:8px;font-size:11px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--acc);color:#fff">🔗 Copy link</button>`;
+    grid.appendChild(card);
+    QRCode.toCanvas(card.querySelector("canvas"), url,
+      { width:236, margin:2, errorCorrectionLevel:"M", color:{dark:"#111111",light:"#ffffff"} }).catch(()=>{});
+  });
+  grid.querySelectorAll(".copylink").forEach(b=>b.onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(b.dataset.url); toast("Link copied — WhatsApp me paste karo"); }
+    catch(e){ window.prompt("Copy this link:", b.dataset.url); }
+  });
+}
+function genTableCards(n){
+  const r = R();
+  const grid = $("#tblGrid"); grid.innerHTML="";
+  const base = customerBase();
+  for(let t=1;t<=n;t++){
+    const tok = Math.random().toString(36).slice(2,8).toUpperCase();
+    const url = `${base}?resto=${RESTO}&table=${t}&tk=${tok}`;
+    const card = document.createElement("div");
+    card.className="qc2";
+    card.innerHTML = `<div style="font-weight:800;font-size:13px">${r.logo} ${r.name}</div>
+      <canvas width="236" height="236"></canvas>
+      <div class="tt">Table ${t}</div>
+      <div class="vv">scan to order · token ${tok} · ~1 hr</div>`;
+    grid.appendChild(card);
+    QRCode.toCanvas(card.querySelector("canvas"), url,
+      { width:236, margin:2, errorCorrectionLevel:"M", color:{dark:"#111111",light:"#ffffff"} }).catch(()=>{});
+  }
+}
+
+/* ================= SETTINGS ================= */
+function renderSettings(){
+  const s = window.store.settings(RESTO);
+  $("#setUpi").value = s.upi || R().upiId;
+  $("#setUpiName").value = s.upiName || R().upiName;
+}
+
+/* ================= REPORTS ================= */
+function renderReports(){
+  const all = window.store.orders(RESTO);
+  const served = all.filter(o=>o.status==="served");
+  const rev = served.reduce((s,o)=>s+o.total,0);
+  const upi = all.filter(o=>o.pm==="upi" && o.status!=="cancelled").length;
+  const cash = all.filter(o=>o.pm==="cash" && o.status!=="cancelled").length;
+  const totalPay = upi+cash || 1;
+  // top items
+  const counts = {};
+  all.forEach(o=>o.lines.forEach(l=>{ counts[l.name]=(counts[l.name]||0)+l.qty; }));
+  const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  const maxTop = top.length? top[0][1] : 1;
+  const cols = ["#3b82f6","#f59e0b","#22c55e"];
+  $("#rgrid").innerHTML = `
+    <div class="rbox"><div class="k">Orders placed</div><div class="v">${all.length}</div><div class="s">all-time on this device</div></div>
+    <div class="rbox"><div class="k">Revenue (served)</div><div class="v">${inr(rev)}</div><div class="s">${served.length} completed</div></div>
+    <div class="rbox" style="grid-column:1/-1">
+      <div class="k">Payment mix (non-cancelled)</div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:13px;font-weight:600">
+        <span style="color:var(--acc2)">UPI · ${upi}</span><span style="color:var(--warn)">Cash · ${cash}</span>
+      </div>
+      <div class="bar"><i style="width:${Math.round(upi/totalPay*100)}%;background:var(--acc2)"></i></div>
+    </div>
+    <div class="rbox" style="grid-column:1/-1">
+      <div class="k">Top items</div>
+      ${top.length? top.map((t,i)=>`
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+          <span style="width:150px;font-size:13px">${t[0]}</span>
+          <div class="bar" style="flex:1;margin-top:0"><i style="width:${t[1]/maxTop*100}%;background:${cols[i]||cols[2]}"></i></div>
+          <span style="font-size:13px;font-weight:700;width:26px;text-align:right">${t[1]}</span>
+        </div>`).join("") : '<div style="color:var(--dim);font-size:13px;margin-top:8px">No items ordered yet.</div>'}
+    </div>`;
+}
+
+/* ================= view switching ================= */
+function setView(v){
+  view = v;
+  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on", b.dataset.view===v));
+  document.querySelectorAll("[data-sec]").forEach(s=>s.classList.toggle("hide", s.dataset.sec!==v));
+  const titles = {orders:"Orders",menu:"Menu control",tables:"Tables & QR",reports:"Reports",settings:"Settings"};
+  $("#mTitle").textContent = titles[v];
+  $("#mCrumb").textContent = R().name+" · "+(v==="orders"?"live feed":titles[v]);
+  if(v==="menu") renderMenu();
+  if(v==="tables") renderTables();
+  if(v==="reports") renderReports();
+  if(v==="settings") renderSettings();
+}
+
+function refreshAll(){
+  renderOrders(); renderKpis();
+  if(view==="menu") renderMenu();
+  if(view==="reports") renderReports();
+}
+
+/* ================= boot ================= */
+function bind(){
+  // resto selector
+  const sel = $("#restoSel");
+  sel.innerHTML = LIST.map(id=>`<option value="${id}">${RESTOS[id].logo}  ${RESTOS[id].name}</option>`).join("");
+  sel.value = RESTO;
+  sel.onchange = ()=>{ RESTO = sel.value; history.replaceState(null,"","?resto="+RESTO); bootResto(); };
+
+  document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+
+  document.querySelectorAll("#ordFilter button").forEach(b=>b.onclick=()=>{
+    orderFilter = b.dataset.f;
+    document.querySelectorAll("#ordFilter button").forEach(x=>x.classList.toggle("on",x===b));
+    renderOrders();
+  });
+  $("#alertBtn").onclick = ()=>{ alertOn=!alertOn; $("#alertBtn").style.color = alertOn?"var(--acc)":""; if(alertOn) beep(); toast(alertOn?"New-order sound on":"Sound off"); };
+  $("#clearDone").onclick = clearDone;
+  $("#genTables").onclick = ()=>{ const n=+$("#tblNum").value||8; window.store.saveSettings(RESTO,{tables:n}); genTableCards(n); toast("Generated "+n+" table cards"); };
+  $("#printTables").onclick = ()=>{
+    setView("tables");            // ensure cards are generated
+    document.body.classList.add("print-tables");
+    window.onafterprint = ()=>{ document.body.classList.remove("print-tables"); };
+    window.print();
+  };
+  $("#saveSet").onclick = ()=>{
+    window.store.saveSettings(RESTO,{ upi:$("#setUpi").value.trim(), upiName:$("#setUpiName").value.trim() });
+    const el=$("#saved"); el.classList.add("on"); setTimeout(()=>el.classList.remove("on"),1600);
+    toast("Settings saved");
+  };
+  // live sync
+  window.store.subscribe(ev=>{
+    if(ev.crossTab || ev.resto===RESTO){
+      refreshAll();
+      // flash + beep for genuinely new orders
+      const all = window.store.orders(RESTO);
+      const fresh = all.find(o=>!seen.has(o.id) && o.status==="received");
+      if(fresh && !fresh._flash){ beep(); }
+    }
+  });
+}
+function bootResto(){
+  $("#mCrumb").textContent = R().name+" · "+(view==="orders"?"live feed":view);
+  document.title = "QROrder · "+R().name;
+  refreshAll();
+  setView(view);
+}
+bind();
+bootResto();
+</script>
+</body>
+</html>
